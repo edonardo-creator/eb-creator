@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Parça nereye takılır? – eB Creator</title><link rel="icon" href="simge.png"><style>
+:root{color-scheme:light dark;--bg:#FBF8F4;--ink:#2A2024;--mu:#6B5F63;--ln:#E2D9D0;--wire:#6F6468;--soft:rgba(90,75,80,.05);--red:#D3121F;--rf:rgba(225,25,38,.42);--btn:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#1F171B;--ink:#EFE8E4;--mu:#B5A9AD;--ln:#44363C;--wire:#A79A9F;--soft:rgba(255,240,245,.04);--red:#FF5A64;--rf:rgba(255,60,72,.45);--btn:#2C2227}}
+*{box-sizing:border-box}html,body{height:100%}
+body{font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100dvh}
+header{padding:calc(12px + env(safe-area-inset-top)) 16px 8px}
+h1{font-size:24px;line-height:1.2;margin:0;display:flex;align-items:center;gap:10px}h1 i{flex:none;width:18px;height:18px;border-radius:4px;background:var(--red)}
+p{margin:4px 0 0}.mu{color:var(--mu);font-size:15px}
+#cv{flex:1;min-height:0;width:100%;display:block;touch-action:none;cursor:grab}
+.row{display:flex;gap:8px;flex-wrap:wrap;padding:8px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--ln)}
+button{flex:1 1 auto;min-height:46px;padding:8px 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--btn);border:1px solid var(--ln);border-radius:10px}
+button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+main{padding:28px 18px;max-width:640px;margin:0 auto}a{color:#8A5A2B}@media (prefers-color-scheme:dark){a{color:#E0B77A}}
+[hidden]{display:none!important}
+</style></head><body>
+<header id="hd" hidden><h1><i></i><span id="ad"></span></h1><p id="olc"></p><p class="mu" id="yer"></p></header>
+<canvas id="cv" hidden role="img" aria-label="Dolabın tel görünüşü, okutulan parça kırmızı"></canvas>
+<div class="row" id="dg" hidden><button data-g="c">Çapraz</button><button data-g="o">Önden</button><button data-g="y">Yandan</button><button data-g="u">Üstten</button><button id="kp">Kapakları gizle</button></div>
+<main id="bos" hidden><h1>Parça etiketi okunamadı</h1><p>Bu sayfa, eB Creator parça etiketindeki karekod okutulunca açılır ve parçanın dolaptaki yerini kırmızı gösterir.</p><p>Etiketi düz ve aydınlık tutup karekodu yeniden okutun.</p><p><a href="index.html">eB Creator ana sayfası</a></p></main>
+<script>
+// Veri adresin # kısmındadır; sunucuya gönderilmez. Biçim: eb-design/index.html krBit()
+const $=i=>document.getElementById(i),KRA=' ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ÇĞİÖŞÜçğıöşüâ.,·/-()+×|:#';
+let D=null,yaw=0,pit=0,zm=1,kap=true,SZ=[0,0],g;
+function coz(h){if(!/^\d{20,1200}$/.test(h))return null;const b=BigInt(h).toString(2);let i=1;const u=n=>{if(i+n>b.length)throw 0;const v=parseInt(b.substr(i,n)||'0',2);i+=n;return v};
+ if(u(3)!=1)return null;let t='';for(let n=u(6);n>0;n--)t+=KRA[u(7)]||' ';const o={L:u(13)/10,W:u(13)/10,t:u(7)/2,no:u(9),pose:u(8),B:[]},n=u(7);[o.ad,o.mod]=t.split('|');
+ if(n){const A=[0,1,2].map(()=>{const c=u(7),s=u(14)-2000,k=u(4),V=[s];for(let j=1;j<c;j++)V.push(V[j-1]+u(k));return{V,k:(c-1).toString(2).length}});
+  for(let j=0;j<n;j++){const f=u(1),q=A.map(a=>[a.V[u(a.k)],a.V[u(a.k)]]);if(q.some(a=>a[0]==null||a[1]==null))return null;o.B.push({f,a:q.map(x=>x[0]),b:q.map(x=>x[1])})}}
+ return o}
+const mm=v=>(Math.round(v*10)/10).toLocaleString('tr-TR',{useGrouping:false});
+const F6=[[0,1,3,2,0,0,-1],[4,5,7,6,0,0,1],[0,1,5,4,0,-1,0],[2,3,7,6,0,1,0],[0,2,6,4,-1,0,0],[1,3,7,5,1,0,0]],E12=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+function ciz(){if(!D)return;const cv=$('cv'),r=cv.getBoundingClientRect(),dp=Math.min(3,window.devicePixelRatio||1);if(!r.width||!r.height)return;cv.width=r.width*dp;cv.height=r.height*dp;g=cv.getContext('2d');g.scale(dp,dp);
+ const cs=getComputedStyle(document.documentElement),C=n=>cs.getPropertyValue(n).trim(),cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit),
+ R=p=>{const x=p[0]-D.c[0],y=p[1]-D.c[1],z=p[2]-D.c[2],X=x*cy-z*sy,Z=x*sy+z*cy;return[X,y*cp-Z*sp,y*sp+Z*cp]},
+ kk=b=>[0,1,2,3,4,5,6,7].map(i=>[i&1?b.b[0]:b.a[0],i&2?b.b[1]:b.a[1],i&4?b.b[2]:b.a[2]]);
+ // sığdır: bütün kutuların izdüşümü
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;D.B.forEach(b=>kk(b).forEach(p=>{const q=R(p);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}));
+ const s=Math.min((r.width-36)/(x1-x0||1),(r.height-36)/(y1-y0||1))*zm,ox=r.width/2-(x0+x1)/2*s,oy=r.height/2+(y0+y1)/2*s,T=p=>{const q=R(p);return[ox+q[0]*s,oy-q[1]*s]};
+ const kutu=(b,red)=>{const P=kk(b).map(T);g.lineJoin=g.lineCap='round';F6.forEach(f=>{const n=R([f[4]+D.c[0],f[5]+D.c[1],f[6]+D.c[2]]);if(n[2]<=.001)return;g.beginPath();f.slice(0,4).forEach((i,k)=>k?g.lineTo(...P[i]):g.moveTo(...P[i]));g.closePath();g.fillStyle=red?C('--rf'):C('--soft');g.fill()});
+  g.strokeStyle=red?C('--red'):C('--wire');g.lineWidth=red?2.6:1;g.globalAlpha=red?1:b.f?.5:.85;g.beginPath();E12.forEach(([i,j])=>{g.moveTo(...P[i]);g.lineTo(...P[j])});g.stroke();g.globalAlpha=1};
+ D.B.slice(1).forEach(b=>{if(b.f&&!kap)return;kutu(b,0)});if(D.B[0])kutu(D.B[0],1)}
+const DG=Math.PI/180;function bak(k){const s=D.sag?1:-1;[yaw,pit]=k=='o'?[0,0]:k=='y'?[s*90*DG,0]:k=='u'?[0,90*DG]:[s*32*DG,20*DG];zm=1;document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==k));ciz()}
+function ac(){let o=null;try{o=coz(location.hash.slice(1))}catch(e){}D=null;['hd','cv','dg'].forEach(i=>$(i).hidden=!o);$('bos').hidden=!!o;if(!o)return;
+ $('ad').textContent=o.ad;$('olc').textContent=`${mm(o.L*10)} × ${mm(o.W*10)} × ${mm(o.t)} mm`;document.title=o.ad+' – eB Creator';const b=o.B[0];
+ let y=[o.pose?'Modül '+o.pose:'',o.mod].filter(Boolean).join(' · ');$('yer').textContent=y;
+ if(!b){$('cv').hidden=$('dg').hidden=true;$('yer').textContent=y+'. Bu parçanın çizimdeki yeri gösterilemiyor.';return}
+ const gv=o.B.filter(x=>!x.f),A=gv.length?gv:o.B,m=[0,1,2].map(i=>Math.min(...A.map(x=>x.a[i]))),M=[0,1,2].map(i=>Math.max(...A.map(x=>x.b[i])));o.c=[0,1,2].map(i=>(m[i]+M[i])/2);o.sag=(b.a[0]+b.b[0])/2>=o.c[0]-1;
+ const q=document.createElement('span');q.textContent=`Soldan ${mm(b.a[0]-m[0])}, alttan ${mm(b.a[1]-m[1])} mm (önden bakınca)`;$('yer').append(document.createElement('br'),q);
+ D=o;kap=!!b.f;$('kp').hidden=!o.B.some((x,i)=>i&&x.f);kpY();bak('c')}
+const kpY=()=>{$('kp').textContent=kap?'Kapakları gizle':'Kapakları göster'};
+$('kp').onclick=()=>{kap=!kap;kpY();ciz()};document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>bak(b.dataset.g));
+// parmakla döndür, iki parmakla yakınlaştır
+{const cv=$('cv'),P=new Map();let d0=0,z0=1;const ds=()=>{const[a,b]=[...P.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+ cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size==2){d0=ds();z0=zm}};
+ cv.onpointermove=e=>{const p=P.get(e.pointerId);if(!p)return;const n=[e.clientX,e.clientY];P.set(e.pointerId,n);if(P.size==1){yaw-=(n[0]-p[0])*.009;pit=Math.max(-1.57,Math.min(1.57,pit+(n[1]-p[1])*.009));document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',false))}else if(P.size==2&&d0)zm=Math.max(.6,Math.min(6,z0*ds()/d0));ciz()};
+ cv.onpointerup=cv.onpointercancel=e=>P.delete(e.pointerId);cv.onwheel=e=>{e.preventDefault();zm=Math.max(.6,Math.min(6,zm*(e.deltaY<0?1.1:.9)));ciz()}}
+addEventListener('resize',ciz);addEventListener('hashchange',ac);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',ciz);ac();
+// bir kez açıldıktan sonra internetsiz de çalışsın
+if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('p-sw.js').catch(()=>{});
+</script></body></html>
