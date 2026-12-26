@@ -20,6 +20,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:10px 0 2px;fo
 #kr{font-size:15px;color:var(--mu);margin:12px 0 0;text-align:center}#kr a{color:inherit}
 @media(min-width:900px) and (orientation:landscape){.alt{max-height:44dvh}}
 main{padding:28px 18px;max-width:640px;margin:0 auto}main h1{font-size:24px}[hidden]{display:none!important}
+#mj h2{font-size:18px;margin:16px 0 4px}#mj h3{font-size:16px;margin:12px 0 2px;color:var(--mu);font-weight:600}
+.mk{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--ln);padding:6px 0}.mk input{width:24px;height:24px;flex:none;margin:10px 4px 0 0;accent-color:var(--ac)}.mk button{flex:1;text-align:left;border:0;background:none;padding:6px 8px;border-radius:8px}.mk button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ac)}.mk span{flex:1;padding:9px 8px}.mk small{display:block;color:var(--mu);font-size:15px}.mk.ok b,.mk.ok span{text-decoration:line-through;color:var(--mu)}
 </style></head><body>
 <header id="hd" hidden><div><h1 id="ad"></h1><p class="mu" id="alt"></p></div><a class="b" id="tel" style="flex:none" hidden>Ara</a></header>
 <div id="sa" hidden><canvas id="cv" role="img" aria-label="Tasarımın üç boyutlu görünümü"></canvas><div id="ip" hidden>Kapaklara dokunup açabilirsiniz</div></div>
@@ -28,7 +30,7 @@ main{padding:28px 18px;max-width:640px;margin:0 auto}main h1{font-size:24px}[hid
 <div id="rs" hidden><p class="lb">Renk deneyin</p><div class="row" id="rl"></div></div>
 <p id="fy" hidden></p>
 <div class="row" id="bg" hidden><a class="b dol" id="b1" target="_blank" rel="noopener">Bunu beğendim</a><a class="b" id="b2" target="_blank" rel="noopener">Değişiklik istiyorum</a></div>
-<dl id="mz"></dl><p id="kr" hidden><a href="https://edonardo-creator.github.io/eb-creator/">eB Creator</a> ile hazırlandı</p></div>
+<div id="mj" hidden></div><dl id="mz"></dl><p id="kr" hidden><a href="https://edonardo-creator.github.io/eb-creator/">eB Creator</a> ile hazırlandı</p></div>
 <div id="xr" hidden><p id="xm" role="status"></p><div class="row"><button id="x1" hidden>Yeniden yerleştir</button><button id="x2">Kamerayı kapat</button></div></div>
 <main id="bos" hidden><h1 id="bh">Tasarım açılamadı</h1><p id="bp"></p></main>
 <script>
@@ -80,7 +82,7 @@ void main(){
  vec3 F0=mix(vec3(.04),b,m);float fr=pow(1.-max(dot(N,V),0.),5.);vec3 F=F0+(1.-F0)*fr*(1.-r);
  vec3 R=reflect(-V,N);vec3 env=mix(vec3(.28,.27,.26),vec3(1.1,1.08,1.04),smoothstep(-.25,.7,R.y));
  vec3 c=b*(1.-m)*(sky*.36*ao+vec3(1.,.95,.88)*1.0*nl*mix(.18,1.,s))+F*(sp*s*vec3(1.,.97,.92)*1.1+env*(1.-r)*.55*ao)+b*m*.25*sky;
- if(vS>.5)c=mix(c,lin(uAcc),.18);
+ if(vS>.5)c=mix(c,lin(uAcc),.5);
  c=aces(c*.92);float a=vC.a;if(vM==5)a=clamp(a+fr*.5+.1,0.,.92);
  o=vec4(pow(c,vec3(1./2.2)),a);}`;
 const GLSV=`#version 300 es
@@ -103,8 +105,9 @@ function hrk(d,t){if(!d||!t)return null;if(d[0]==1||d[0]==3){const x=d[1]*t,z=d[
  let A,o;if(d[0]==0){const a=d[3]*1.72*t,c=Math.cos(a),s=Math.sin(a);o=[d[1],0,d[2]];A=[c,0,s,0,1,0,-s,0,c]}else{const a=d[6]*t,c=Math.cos(a),s=Math.sin(a),x=d[4],z=d[5],k=1-c;o=[d[2],d[1],d[3]];A=[c+x*x*k,-z*s,x*z*k,z*s,c,-x*s,x*z*k,x*s,c+z*z*k]}
  const n=p=>[A[0]*p[0]+A[1]*p[1]+A[2]*p[2],A[3]*p[0]+A[4]*p[1]+A[5]*p[2],A[6]*p[0]+A[7]*p[1]+A[8]*p[2]],rn=p=>[A[0]*p[0]+A[3]*p[1]+A[6]*p[2],A[1]*p[0]+A[4]*p[1]+A[7]*p[2],A[2]*p[0]+A[5]*p[1]+A[8]*p[2]],q=f=>p=>{const r=f([p[0]-o[0],p[1]-o[1],p[2]-o[2]]);return[r[0]+o[0],r[1]+o[1],r[2]+o[2]]};return{g:q(n),n,r:q(rn),rn}}
 const YZ=([x0,y0,z0,x1,y1,z1])=>[[[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],[1,0,0]],[[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]],[-1,0,0]],[[[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0]],[0,1,0]],[[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],[0,-1,0]],[[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],[0,0,1]],[[[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0]],[0,0,-1]]];
-const quad=(A,p,n,cl,a,m)=>{const[r,g,b]=hx(cl);[0,1,2,0,2,3].forEach(i=>A.push(p[i][0],p[i][1],p[i][2],n[0],n[1],n[2],r/255,g/255,b/255,a,m,0))},rnk=k=>k.c[ri]||k.c[0];
-function kut(L,op,tr){L.forEach(k=>{const[cl,m]=rnk(k),h=hrk(D.d[k.kp-1],AC[k.kp]||0);YZ(k.b).forEach(([p,n])=>quad(m==5?tr:op,h?p.map(h.g):p,h?h.n(n):n,cl,k.a,m))})}
+const quad=(A,p,n,cl,a,m,se)=>{const[r,g,b]=hx(cl);[0,1,2,0,2,3].forEach(i=>A.push(p[i][0],p[i][1],p[i][2],n[0],n[1],n[2],r/255,g/255,b/255,a,m,se?1:0))},rnk=k=>k.c[ri]||k.c[0];
+function kut(L,op,tr){L.forEach(k=>{const[cl,m]=rnk(k),h=hrk(D.d[k.kp-1],AC[k.kp]||0);YZ(k.b).forEach(([p,n])=>quad(m==5?tr:op,h?p.map(h.g):p,h?h.n(n):n,cl,k.a,m,icinde(k.b)))})}
+let SE=null;const icinde=b=>!!SE&&[0,1,2].every(i=>b[i]>=SE[i]-1.5&&b[i+3]<=SE[i+3]+1.5);
 const bf=(e,a)=>{if(e){gl.deleteBuffer(e.b);gl.deleteVertexArray(e.vao)}return glBuf(gl,new Float32Array(a))};
 // duran kutular bir kez, açılan kapaklar hareket ettikçe yeniden yüklenir
 function yap(){M=M||{};const L=D.S[si];if(!M.rm){const rm=[],T=D.T,Z=D.Z,RH=D.H;quad(rm,[[-60,0,0],[-60,0,Z],[T+60,0,Z],[T+60,0,0]],[0,1,0],'#D9D6CF',1,6);quad(rm,[[D.L?0:-60,0,0],[D.R?T:T+60,0,0],[D.R?T:T+60,RH,0],[D.L?0:-60,RH,0]],[0,0,1],'#EEEDE8',1,7);if(D.R)quad(rm,[[T,0,0],[T,0,Z],[T,RH,Z],[T,RH,0]],[-1,0,0],'#E6E5E0',1,7);if(D.L)quad(rm,[[0,0,0],[0,RH,0],[0,RH,Z],[0,0,Z]],[1,0,0],'#E6E5E0',1,7);M.rm=bf(null,rm)}
@@ -122,7 +125,7 @@ function golge(){const LD=nrm3([-.28,1,.62]),cx=[D.T/2,D.H/2,D.Z/2],Rr=Math.hypo
  gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,DT.f);gl.viewport(0,0,SZ,SZ);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PS);gl.uniformMatrix4fv(gl.getUniformLocation(PS,'uL'),false,DT.L);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);dr(M.o);dr(M.ko);gl.disable(gl.POLYGON_OFFSET_FILL);DT.g=0}
 const dr=b=>{if(!b||!b.n)return;gl.bindVertexArray(b.vao);gl.drawArrays(gl.TRIANGLES,0,b.n)};
 function sahne(VP,cam,oda){gl.enable(gl.DEPTH_TEST);gl.useProgram(P);const U=n=>gl.getUniformLocation(P,n),s=D.s[ri];
- gl.uniformMatrix4fv(U('uVP'),false,VP);gl.uniformMatrix4fv(U('uL'),false,DT.L);gl.uniform3fv(U('uCam'),cam);gl.uniform3fv(U('uLD'),DT.LD);gl.uniform3f(U('uAcc'),0,0,0);gl.uniform1f(U('uSz'),SZ);gl.uniform1i(U('uTK'),+(s?s.k:D.k)||0);gl.uniform1f(U('uTTon'),0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,DT.t);gl.uniform1i(U('uSh'),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,DT.k);gl.uniform1i(U('uTT'),1);
+ gl.uniformMatrix4fv(U('uVP'),false,VP);gl.uniformMatrix4fv(U('uL'),false,DT.L);gl.uniform3fv(U('uCam'),cam);gl.uniform3fv(U('uLD'),DT.LD);gl.uniform3f(U('uAcc'),1,.35,0);gl.uniform1f(U('uSz'),SZ);gl.uniform1i(U('uTK'),+(s?s.k:D.k)||0);gl.uniform1f(U('uTTon'),0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,DT.t);gl.uniform1i(U('uSh'),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,DT.k);gl.uniform1i(U('uTT'),1);
  if(oda)dr(M.rm);dr(M.o);dr(M.ko);if(M.t.n||M.kt.n){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);dr(M.t);dr(M.kt);gl.depthMask(true);gl.disable(gl.BLEND)}gl.bindVertexArray(null)}
 function kam(W,H){const as=W/H,fy=40*Math.PI/180,R=Math.hypot(BB[3]-BB[0],BB[4]-BB[1],BB[5]-BB[2])/2,yf=2*Math.atan(Math.tan(fy/2)*Math.min(1,as)),d=R/Math.sin(yf/2)*(as<1?.95:.82)*zm,c=[(BB[0]+BB[3])/2,(BB[1]+BB[4])/2,(BB[2]+BB[5])/2],cp=Math.cos(pit),cam=[c[0]+d*Math.sin(yaw)*cp,c[1]+d*Math.sin(pit),c[2]+d*Math.cos(yaw)*cp],fw=nrm3([c[0]-cam[0],c[1]-cam[1],c[2]-cam[2]]),rt=nrm3(crs3(fw,[0,1,0])),up=crs3(rt,fw);return{as,fy,cam,c,fw,rt,up}}
 function ciz(n){rq=0;if(!D||!gl||XR||gl.isContextLost())return;const cv=$('cv'),W=cv.clientWidth,H=cv.clientHeight,dp=Math.min(2.5,Math.max(1.5,devicePixelRatio||1));if(!W||!H)return;const cw=Math.round(W*dp),ch=Math.round(H*dp);if(cv.width!=cw||cv.height!=ch){cv.width=cw;cv.height=ch}
@@ -138,9 +141,19 @@ async function ac(){let o=null;D=null;try{o=await coz(location.hash.slice(1))}ca
  AC=[];HD=o.d.map(()=>0);HD.unshift(0);ri=si=0;const kv=o.d.some(x=>x);$('kp').hidden=$('ip').hidden=!kv;if(kv)kpD();
  $('rs').hidden=o.s.length<2;$('rl').replaceChildren(...o.s.map((s,i)=>{const b=document.createElement('button');b.className='rk';(Array.isArray(s.c)?s.c:[]).slice(0,3).forEach(c=>{const e=document.createElement('i');e.style.background='rgb('+hx(c)+')';b.append(e)});b.append(String(s.n||i+1+'. renk'));b.onclick=()=>renk(i);return b}));
  const y=Array.isArray(o.y)?+o.y[0]:0;$('fy').hidden=!(y>0);if(y>0){$('fy').textContent='Toplam '+y.toLocaleString('tr-TR')+' TL ';const s=document.createElement('small');s.textContent=[o.y[1]?'KDV dahil':'',o.s.length>1?'ilk renk seçeneği için':''].filter(Boolean).join(', ');$('fy').append(s)}
- $('kr').hidden=!o.e;renk(0);kamAc();
+ $('kr').hidden=!o.e;SE=null;mont(o);renk(0);kamAc();
  BB=[1e9,1e9,1e9,-1e9,-1e9,-1e9];o.S[0].forEach(({b})=>{for(let i=0;i<3;i++){BB[i]=Math.min(BB[i],b[i]);BB[i+3]=Math.max(BB[i+3],b[i+3])}});$('ic').hidden=o.S.length<2;$('ic').setAttribute('aria-pressed',false);
  try{basla()}catch(e){bos('3B görünüm açılamadı','Bu tarayıcı üç boyutlu görünümü desteklemiyor. Bağlantıyı telefonunuzun kendi tarayıcısında açın.');return}bak('g')}
+// ===== Montajcı görünümü: o.mj = {w:duvar adları, l:[duvar, sıra(0 üst,1 boy,2 alt), no, ad, ölçü, soldan mm, yerden mm, sınırlar], r:[duvar, yükseklik, x0, x1, ray mı], s:son adımlar, t:üst dolap üst hizası mm, i:iş}. İşaretler yalnız bu telefonda durur =====
+function mont(o){const m=o.mj,k=$('mj');k.replaceChildren();k.hidden=!m||!Array.isArray(m.l);if(k.hidden)return;$('ad').textContent='Montaj bilgisi';$('alt').textContent=[o.b,o.f].filter(Boolean).join(' · ');document.title='Montaj bilgisi';
+ const an='eb-mj-'+String(m.i||'').replace(/\W/g,'').slice(0,12);let is={};try{is=JSON.parse(localStorage.getItem(an))||{}}catch(e){}const el=(t,s)=>{const e=document.createElement(t);if(s!=null)e.textContent=String(s);return e},say=el('p');say.className='mu';say.setAttribute('role','status');let tp=0;const sy=()=>{say.textContent=Object.keys(is).length+' / '+tp+' tamam'};
+ const sat=(id,ad,alt,b)=>{tp++;const d=el('div'),c=el('input');d.className='mk'+(is[id]?' ok':'');c.type='checkbox';c.checked=!!is[id];c.setAttribute('aria-label',ad+' tamam');c.onchange=()=>{if(c.checked)is[id]=1;else delete is[id];d.classList.toggle('ok',c.checked);try{localStorage.setItem(an,JSON.stringify(is))}catch(e){}sy()};const y=el(b?'button':'span'),q=el('b',ad);q.style.fontWeight=b?600:400;y.append(q);if(alt)y.append(el('small',alt));if(b){y.setAttribute('aria-pressed',false);y.onclick=()=>{const a=y.getAttribute('aria-pressed')=='true';k.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',false));SE=a?null:b;y.setAttribute('aria-pressed',!a);KD=true;iste();if(!a)$('sa').scrollIntoView({block:'nearest'})}}d.append(c,y);return d},
+  W=i=>(Array.isArray(m.w)&&m.w[i])||'Duvar',R=(Array.isArray(m.r)?m.r:[]).filter(Array.isArray),L=m.l.filter(Array.isArray).slice(0,200),mm=v=>(+v||0).toLocaleString('tr-TR');
+ k.append(el('h2','Montaj sırası'),say,el('p','Dolaba dokununca yeri yukarıdaki görünümde turuncu olur. Ölçüler mm, en × boy × derinlik.'));
+ k.append(el('h3','1. Hazırlık'),sat('h1','Zemini terazide ölç, en yüksek noktayı bul','Bütün yükseklikler bu noktadan alınır.'),sat('h2','Su, gider, priz ve doğalgaz yerlerini kontrol et'));let n=2;
+ const U=L.filter(x=>x[1]==0);if(R.length){k.append(el('h3',n+++'. Askı çizgisi'));R.forEach((r,i)=>k.append(sat('r'+i,`${W(r[0])}: yerden ${mm(r[1])} mm`,`${r[4]?'Askı rayı':'Askı'} soldan ${mm(r[2])} ile ${mm(r[3])} mm arasında`)))}
+ [[0,'Üst dolaplar'],[1,'Boy dolaplar'],[2,'Alt dolaplar']].forEach(([s,t])=>{const A=L.filter(x=>x[1]==s);if(!A.length)return;k.append(el('h3',n+++'. '+t));let w=-1;A.forEach(x=>{if(x[0]!=w&&(m.w||[]).length>1){w=x[0];const h=el('p',W(w));h.style.fontWeight=600;k.append(h)}const b=Array.isArray(x[7])&&x[7].length==6&&x[7].every(Number.isFinite)?x[7]:null;k.append(sat(`d${x[0]}${s}${x[2]}`,`${x[2]}. ${x[3]}`,[x[4],x[5]>=0?`soldan ${mm(x[5])}`:'',x[6]>=0?`altı yerden ${mm(x[6])}`:''].filter(Boolean).join(' · '),b))})});
+ const S=(Array.isArray(m.s)?m.s:[]).slice(0,20);if(S.length){k.append(el('h3',n+'. Son işler'));S.forEach((x,i)=>k.append(sat('s'+i,x)))}sy()}
 // renk seçimi: çizim, malzeme listesi ve WhatsApp mesajı birlikte değişir
 function renk(i){ri=i;const o=D,s=o.s[i],r=s&&Array.isArray(s.r)?s.r:Array.isArray(o.r)?o.r:[];$('mz').replaceChildren(...r.slice(0,8).flatMap(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return[t,d]}));$('mz').hidden=!$('mz').firstChild;[...$('rl').children].forEach((b,j)=>b.setAttribute('aria-pressed',j==i));
  const w=/^\d{11,15}$/.test(o.w||'')?o.w:'';$('bg').hidden=!w;if(w){const ad=(o.b||'Mutfak').toLocaleLowerCase('tr'),rk=o.s.length>1?`\nSeçtiğim renk: ${s.n}`:'',a=t=>`https://wa.me/${w}?text=${encodeURIComponent(t)}`;$('b1').href=a(`Merhaba, gönderdiğiniz ${ad} tasarımını inceledim ve beğendim.${rk}`);$('b2').href=a(`Merhaba, gönderdiğiniz ${ad} tasarımını inceledim.${rk}\nŞunların değişmesini istiyorum: `)}KD=true;if(M)iste()}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>İstek formu</title><link rel="icon" href="simge.png"><style>
+:root{color-scheme:light dark;--bg:#FBF8F4;--ink:#2A2024;--mu:#6B5F63;--ln:#D5CAC0;--btn:#fff;--ac:#4A2F38;--ay:#fff;--ht:#A3261B}
+@media (prefers-color-scheme:dark){:root{--bg:#1F171B;--ink:#EFE8E4;--mu:#B5A9AD;--ln:#55454C;--btn:#2C2227;--ac:#E0B77A;--ay:#241A1E;--ht:#FF9C8F}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+main{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:25px;line-height:1.2;margin:0;overflow-wrap:anywhere}p{margin:6px 0 0}.mu{color:var(--mu);font-size:16px}
+fieldset{border:0;padding:0;margin:26px 0 0;min-width:0}legend{font-weight:700;padding:0;margin-bottom:8px}
+.s{display:flex;flex-wrap:wrap;gap:8px}.s label{position:relative}.s input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.s span{display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 14px;background:var(--btn);border:1px solid var(--ln);border-radius:10px}
+.s input:checked+span{background:var(--ac);color:var(--ay);border-color:var(--ac)}.s input:focus-visible+span{outline:3px solid var(--ac);outline-offset:2px}
+.s i{width:20px;height:20px;border-radius:5px;border:1px solid #8886}
+.a{display:block;margin-top:12px}.a small{color:var(--mu);font-size:16px}
+.a input,textarea{display:block;width:100%;margin-top:4px;font:inherit;min-height:48px;padding:9px 12px;color:var(--ink);background:var(--btn);border:1px solid var(--ln);border-radius:10px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 12px}
+#go{display:block;width:100%;margin-top:28px;min-height:54px;font:inherit;font-weight:700;color:var(--ay);background:var(--ac);border:0;border-radius:12px}#ht{color:var(--ht);font-weight:600}
+</style></head><body>
+<main id="fr" hidden><h1 id="ad"></h1><p class="mu">Birkaç soruyu yanıtlayın, size uygun tasarımı hazırlayalım. Bilmediğiniz yeri boş bırakabilirsiniz.</p>
+<form id="f" autocomplete="on"><fieldset><legend>Ne yaptırmak istiyorsunuz?</legend><div class="s" id="is"></div></fieldset>
+<fieldset id="sk" hidden><legend>Mutfağın şekli</legend><div class="s" id="ss"></div></fieldset>
+<fieldset id="ol"><legend>Yaklaşık ölçüler</legend><p class="mu" id="op">Kesin ölçüyü biz yerinde alacağız.</p><div class="g"><label class="a"><span id="l1">Duvar uzunluğu (cm)</span><input name="d1" inputmode="decimal" maxlength="6" placeholder="örn. 350"></label><label class="a" id="w2" hidden>İkinci duvar (cm)<input name="d2" inputmode="decimal" maxlength="6"></label><label class="a" id="w3" hidden>Üçüncü duvar (cm)<input name="d3" inputmode="decimal" maxlength="6"></label><label class="a">Tavan yüksekliği (cm)<input name="tv" inputmode="decimal" maxlength="6" placeholder="örn. 260"></label></div></fieldset>
+<fieldset><legend>Beğendiğiniz renk</legend><div class="s" id="rn"></div></fieldset>
+<fieldset id="ch" hidden><legend>Fırın, ocak gibi cihazlar</legend><div class="s" id="cs"></div></fieldset>
+<fieldset><legend>Bütçeniz ve zamanınız</legend><label class="a" style="margin-top:0">En fazla (TL) <small>isteğe bağlı</small><input name="bt" inputmode="numeric" maxlength="14" placeholder="örn. 180.000"></label><p style="margin:14px 0 8px">Ne zaman gerekli?</p><div class="s" id="zm"></div></fieldset>
+<fieldset><legend>Sizi tanıyalım</legend><label class="a" style="margin-top:0">Adınız<input name="ad" autocomplete="name" maxlength="60"></label><label class="a">Telefonunuz<input name="tl" type="tel" autocomplete="tel" maxlength="25"></label><label class="a">İlçe ya da adres<input name="ar" autocomplete="street-address" maxlength="200"></label><label class="a">Eklemek istedikleriniz<textarea name="nt" rows="4" maxlength="1000"></textarea></label></fieldset>
+<p id="ht" role="alert"></p><button id="go">WhatsApp’tan gönder</button><p class="mu">Yazdıklarınız bu sayfada saklanmaz. Düğmeye basınca WhatsApp açılır; mesajı orada görüp kendiniz gönderirsiniz.</p></form></main>
+<main id="bos" hidden><h1>Form açılamadı</h1><p>Bağlantı eksik kopyalanmış olabilir. Mesajdaki bağlantıya doğrudan dokunun ya da firmadan yeniden isteyin.</p></main>
+<script>
+// Firma adı ve telefonu adresin # kısmındadır, sunucuya gitmez. Yanıtın satır adlarını eb-design/index.html ifrOku() okur; değişirse orası da değişmeli.
+const $=i=>document.getElementById(i),F=$('f');let D=null;
+const kur=(k,ad,L,cok)=>$(k).replaceChildren(...L.map(([v,r])=>{const l=document.createElement('label'),i=document.createElement('input'),s=document.createElement('span');i.type=cok?'checkbox':'radio';i.name=ad;i.value=v;if(r){const e=document.createElement('i');e.style.background=r;s.append(e)}s.append(v);l.append(i,s);return l}));
+kur('is','is',['Mutfak','Gardırop','Vestiyer','Banyo dolabı','TV ünitesi','Çalışma odası','Yatak odası','İç kapı ya da kaplama','Diğer'].map(x=>[x]));kur('ss','ss',[['Düz, tek duvar'],['L, iki duvar'],['U, üç duvar']]);
+kur('rn','rn',[['Beyaz','#ECEAE4'],['Krem','#E3E2D7'],['Gri','#B8B4A8'],['Antrasit','#383E42'],['Lacivert','#2B3A55'],['Ahşap','#B88A5A'],['Kararsızım']],1);kur('cs','cs',[['Teklife ekleyin'],['Kendim alacağım'],['Hepsi var']]);kur('zm','zm',[['Hemen'],['1 ay içinde'],['3 ay içinde'],['Şimdilik fiyat öğreniyorum']]);
+const se=a=>[...F.querySelectorAll(`[name=${a}]:checked`)].map(e=>e.value),al=a=>F.elements[a].value.replace(/\s+/g,' ').trim();
+function gun(){const m=se('is')[0]=='Mutfak',s=(se('ss')[0]||'D')[0];$('sk').hidden=$('ch').hidden=!m;$('w2').hidden=!m||s=='D';$('w3').hidden=!m||s!='U';$('l1').textContent=m&&s!='D'?'Birinci duvar (cm)':'Duvar uzunluğu (cm)';$('ol').hidden=/^(İç|Diğer)/.test(se('is')[0]||'');$('ht').textContent=''}
+F.addEventListener('change',gun);
+F.addEventListener('submit',e=>{e.preventDefault();const is=se('is')[0];if(!is){$('ht').textContent='Önce ne yaptırmak istediğinizi seçin.';$('is').querySelector('input').focus();return}const m=is=='Mutfak',ol=!$('ol').hidden,du=ol?['d1',...($('w2').hidden?[]:['d2']),...($('w3').hidden?[]:['d3'])].map(al).filter(Boolean):[];
+ const L=[['İş',is],['Şekil',m?se('ss')[0]:''],['Duvarlar',du.length?du.join(' / ')+' cm':''],['Tavan',ol&&al('tv')?al('tv')+' cm':''],['Renk',se('rn').join(', ')],['Cihazlar',m?se('cs')[0]:''],['Bütçe',al('bt')?al('bt').replace(/\s*tl\s*$/i,'')+' TL':''],['Zaman',se('zm')[0]],['Ad',al('ad')],['Telefon',al('tl')],['Adres',al('ar')],['Not',F.elements.nt.value.trim()]].filter(x=>x[1]);
+ location.href=`https://wa.me/${D.w}?text=${encodeURIComponent('Merhaba, istek formunu doldurdum.\n\n'+L.map(x=>x.join(': ')).join('\n'))}`});
+function ac(){D=null;try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(o&&/^\d{11,15}$/.test(o.w))D={w:o.w,a:String(o.a||'').slice(0,60)}}catch(e){}$('fr').hidden=!D;$('bos').hidden=!!D;if(D){$('ad').textContent=D.a||'İstek formu';document.title=(D.a?D.a+' – ':'')+'İstek formu'}gun()}
+addEventListener('hashchange',ac);ac();
+</script></body></html>
